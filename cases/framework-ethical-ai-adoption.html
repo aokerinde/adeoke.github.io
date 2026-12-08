@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Framework: Ethical AI Adoption | Ade Oke</title>
+<meta name="description" content="Risk tiering, lifecycle gates, fairness and transparency metrics, escalation, and model-card templates for AI products in regulated healthcare.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #0F1923;
+  --ink-soft: #3D4F5C;
+  --ink-muted: #7A8FA0;
+  --bg: #F5F2ED;
+  --bg-card: #FDFCF9;
+  --accent: #1B6B93;
+  --accent-warm: #C4622D;
+  --accent-light: #E8F3F9;
+  --border: #DDD8D0;
+  --tag-bg: #EAE6DE;
+  --serif: 'DM Serif Display', Georgia, serif;
+  --sans: 'DM Sans', sans-serif;
+  --mono: 'DM Mono', monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {font-family: var(--sans);background: var(--bg);color: var(--ink);font-size: 16px;line-height: 1.65;}
+
+nav {position: sticky;top: 0; left: 0; right: 0;z-index: 100;padding: 1.1rem 2.5rem;display: flex;justify-content: space-between;align-items: center;background: rgba(245,242,237,0.9);backdrop-filter: blur(12px);border-bottom: 1px solid var(--border);}
+.nav-logo {font-family: var(--serif);font-size: 1.2rem;color: var(--ink);text-decoration: none;letter-spacing: -0.01em;}
+.back-link {font-size: 0.82rem;font-weight: 500;color: var(--accent);text-decoration: none;display: flex;align-items: center;gap: 0.4rem;}
+.back-link:hover { text-decoration: underline; }
+
+.container {max-width: 960px;margin: 0 auto;padding: 0 2.5rem;}
+
+/* HEADER */
+.case-header {padding: 5rem 0 3.5rem;}
+.case-eyebrow {font-family: var(--mono);font-size: 0.78rem;color: var(--accent);letter-spacing: 0.1em;text-transform: uppercase;margin-bottom: 1.25rem;display: flex;align-items: center;gap: 0.75rem;}
+.case-eyebrow::before {content: '';display: block;width: 32px;height: 1px;background: var(--accent);}
+.case-h1 {font-family: var(--serif);font-size: clamp(2.1rem, 5vw, 3rem);line-height: 1.1;letter-spacing: -0.02em;margin-bottom: 1.25rem;}
+.case-intro {font-size: 1.05rem;color: var(--ink-soft);max-width: 720px;margin-bottom: 2rem;}
+.case-tags {display: flex;flex-wrap: wrap;gap: 0.4rem;margin-bottom: 2rem;}
+.tag {font-family: var(--mono);font-size: 0.68rem;padding: 0.3rem 0.65rem;border-radius: 4px;background: var(--tag-bg);color: var(--ink-soft);letter-spacing: 0.04em;text-transform: uppercase;}
+.tag.accent { background: var(--accent-light); color: var(--accent); }
+
+.doc-meta {display: flex;flex-wrap: wrap;gap: 1.5rem;font-size: 0.82rem;color: var(--ink-muted);margin-bottom: 2rem;padding-bottom: 1.5rem;border-bottom: 1px solid var(--border);}
+.doc-meta strong { color: var(--ink-soft); }
+
+/* METRIC STRIP */
+.metric-strip {display: grid;grid-template-columns: repeat(4, 1fr);gap: 1rem;margin: 0 0 2.5rem;}
+.metric-box {background: var(--bg-card);border: 1px solid var(--border);border-radius: 10px;padding: 1.1rem;position: relative;overflow: hidden;}
+.metric-box::before {content: '';position: absolute;top: 0; left: 0;width: 3px;height: 100%;background: var(--accent);}
+.metric-box-num {font-family: var(--serif);font-size: 1.6rem;color: var(--ink);line-height: 1;margin-bottom: 0.25rem;}
+.metric-box-label {font-size: 0.72rem;color: var(--ink-muted);text-transform: uppercase;letter-spacing: 0.04em;}
+
+/* TOC */
+.toc {background: var(--bg-card);border: 1px solid var(--border);border-radius: 10px;padding: 1.25rem 1.5rem;margin-bottom: 1rem;}
+.toc-label {font-family: var(--mono);font-size: 0.7rem;color: var(--accent);text-transform: uppercase;letter-spacing: 0.06em;margin-bottom: 0.75rem;}
+.toc-list {list-style: none;columns: 2;column-gap: 1.5rem;}
+.toc-list li { margin-bottom: 0.45rem; font-size: 0.85rem; }
+.toc-list a { color: var(--ink-soft); text-decoration: none; }
+.toc-list a:hover { color: var(--accent); text-decoration: underline; }
+
+/* SECTIONS */
+.case-section { padding: 3rem 0; border-top: 1px solid var(--border); }
+.case-section:first-of-type { border-top: none; }
+.section-label {font-family: var(--mono);font-size: 0.75rem;color: var(--accent);text-transform: uppercase;letter-spacing: 0.1em;margin-bottom: 0.75rem;display: flex;align-items: center;gap: 0.5rem;}
+.section-label::before {content: '';display: inline-block;width: 20px;height: 1px;background: var(--accent);}
+.case-section h2 {font-family: var(--serif);font-size: clamp(1.5rem, 3vw, 2rem);letter-spacing: -0.01em;margin-bottom: 1.25rem;line-height: 1.15;}
+.case-section h3 {font-family: var(--sans);font-weight: 600;font-size: 1rem;margin: 1.5rem 0 0.6rem;color: var(--ink);}
+.case-section p { color: var(--ink-soft); margin-bottom: 1rem; font-size: 0.95rem; }
+.case-section ul, .case-section ol { margin: 0 0 1rem 1.25rem; color: var(--ink-soft); font-size: 0.92rem; }
+.case-section li { margin-bottom: 0.4rem; }
+
+/* Two-col in/out of scope */
+.scope-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-top: 1rem; }
+.scope-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 1.25rem 1.4rem; }
+.scope-box h4 { font-family: var(--mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.75rem; }
+.scope-box.in h4 { color: var(--accent); }
+.scope-box.out h4 { color: var(--ink-muted); }
+.scope-box ul { margin: 0; padding-left: 1.1rem; }
+.scope-box li { font-size: 0.85rem; margin-bottom: 0.4rem; }
+
+/* TABLE */
+.data-table {width: 100%;border-collapse: collapse;margin: 1.25rem 0;font-size: 0.85rem;background: var(--bg-card);border: 1px solid var(--border);border-radius: 10px;overflow: hidden;}
+.data-table th {background: var(--tag-bg);text-align: left;padding: 0.65rem 0.85rem;font-family: var(--mono);font-size: 0.7rem;text-transform: uppercase;letter-spacing: 0.04em;color: var(--ink-soft);}
+.data-table td {padding: 0.65rem 0.85rem;border-top: 1px solid var(--border);color: var(--ink-soft);vertical-align: top;}
+.data-table tr:nth-child(even) td { background: rgba(0,0,0,0.012); }
+
+/* PERSONAS */
+.persona-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; margin-top: 1rem; }
+.persona-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 1.4rem; }
+.persona-avatar { width: 2.4rem; height: 2.4rem; border-radius: 8px; background: var(--accent-light); color: var(--accent); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.85rem; margin-bottom: 0.85rem; font-family: var(--mono); }
+.persona-name { font-weight: 600; font-size: 1rem; margin-bottom: 0.15rem; color: var(--ink); }
+.persona-role { font-size: 0.78rem; color: var(--ink-muted); margin-bottom: 0.9rem; }
+.persona-sub { font-family: var(--mono); font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-muted); margin: 0.75rem 0 0.35rem; }
+.persona-card ul { margin: 0 0 0 1.1rem; padding: 0; }
+.persona-card li { font-size: 0.82rem; margin-bottom: 0.3rem; color: var(--ink-soft); }
+
+/* EPICS / STORIES */
+.epic-block { margin-bottom: 2.25rem; }
+.epic-block:last-child { margin-bottom: 0; }
+.epic-head { display: flex; align-items: baseline; gap: 0.6rem; margin-bottom: 0.35rem; flex-wrap: wrap; }
+.epic-id { font-family: var(--mono); font-size: 0.72rem; color: var(--accent); text-transform: uppercase; letter-spacing: 0.05em; }
+.epic-title { font-family: var(--sans); font-weight: 600; font-size: 1.05rem; color: var(--ink); }
+.epic-desc { font-size: 0.85rem; color: var(--ink-muted); margin-bottom: 1rem; }
+
+.story-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 1.1rem 1.3rem; margin-bottom: 0.85rem; }
+.story-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem; margin-bottom: 0.65rem; flex-wrap: wrap; }
+.story-id { font-family: var(--mono); font-size: 0.68rem; color: var(--ink-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.story-priority { font-family: var(--mono); font-size: 0.63rem; padding: 0.2rem 0.55rem; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.03em; flex-shrink: 0; font-weight: 600; }
+.story-priority.must { background: var(--accent-light); color: var(--accent); }
+.story-priority.should { background: #E6F4EF; color: #1B6B45; }
+.story-priority.could { background: #FDEEE6; color: var(--accent-warm); }
+.story-text { font-size: 0.92rem; color: var(--ink); margin-bottom: 0.8rem; line-height: 1.55; }
+.ac-label { font-family: var(--mono); font-size: 0.66rem; color: var(--ink-muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 0.5rem; }
+.ac-list { margin: 0; padding: 0; list-style: none; }
+.ac-list li { font-size: 0.84rem; color: var(--ink-soft); padding: 0.28rem 0 0.28rem 1.15rem; position: relative; margin-bottom: 0; }
+.ac-list li::before { content: '✓'; position: absolute; left: 0; color: var(--accent); font-weight: bold; font-size: 0.76rem; }
+
+.backlog-note { font-size: 0.85rem; color: var(--ink-muted); font-style: italic; margin-top: 1.25rem; }
+
+/* CAVEAT BOX */
+.caveat {border: 1.5px dashed var(--border);border-radius: 10px;padding: 1.1rem 1.25rem;font-size: 0.88rem;color: var(--ink-muted);margin: 1.5rem 0;}
+.caveat strong { color: var(--ink-soft); }
+
+/* CTA STRIP */
+.case-cta {background: var(--ink);color: white;padding: 3.5rem 0;text-align: center;margin-top: 2rem;}
+.case-cta h2 {font-family: var(--serif);font-size: clamp(1.6rem, 3vw, 2.2rem);margin-bottom: 0.75rem;}
+.case-cta p { color: rgba(255,255,255,0.65); margin-bottom: 1.5rem; }
+.cta-links {display: flex;justify-content: center;gap: 0.75rem;flex-wrap: wrap;}
+.contact-link {display: inline-flex;align-items: center;gap: 0.5rem;padding: 0.7rem 1.4rem;border-radius: 6px;font-size: 0.88rem;font-weight: 500;text-decoration: none;transition: all 0.2s;}
+.contact-link.light {background: rgba(255,255,255,0.1);color: white;border: 1px solid rgba(255,255,255,0.15);}
+.contact-link.light:hover { background: rgba(255,255,255,0.18); }
+.contact-link.accent {background: var(--accent);color: white;}
+.contact-link.accent:hover { background: #155778; }
+
+footer {background: var(--ink);border-top: 1px solid rgba(255,255,255,0.08);padding: 1.5rem 2.5rem;display: flex;justify-content: space-between;align-items: center;color: rgba(255,255,255,0.35);font-size: 0.78rem;}
+
+/* FLOW DIAGRAM */
+.flow-fig { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; margin: 1.75rem 0 0.5rem; }
+.flow-fig svg { width: 100%; height: auto; display: block; }
+.flow-fig figcaption { font-size: 0.82rem; color: var(--ink-muted); margin-top: 1rem; }
+/* FORMULA */
+.formula { font-family: var(--mono); font-size: 0.82rem; background: var(--bg-card); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 8px; padding: 1rem 1.2rem; margin: 0 0 1rem; color: var(--ink); line-height: 1.7; overflow-x: auto; }
+.formula span { color: var(--ink-muted); }
+.case-section a { color: var(--accent); }
+
+/* FRAMEWORK */
+.principle-text { font-size: 0.86rem; color: var(--ink-soft); margin: 0.5rem 0 0; }
+.tier { font-family: var(--mono); font-size: 0.66rem; padding: 0.2rem 0.5rem; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.03em; font-weight: 600; white-space: nowrap; }
+.tier.t3 { background: #FDEEE6; color: var(--accent-warm); }
+.tier.t2 { background: var(--accent-light); color: var(--accent); }
+.tier.t1 { background: #E6F4EF; color: #1B6B45; }
+.raci-key { font-family: var(--mono); font-size: 0.72rem !important; color: var(--ink-muted) !important; }
+.data-table.raci td:not(:first-child), .data-table.raci th:not(:first-child) { text-align: center; }
+.table-scroll { overflow-x: auto; }
+
+@media (max-width: 768px) {
+  .metric-strip { grid-template-columns: 1fr 1fr; }
+  .container { padding: 0 1.25rem; }
+  .case-header { padding: 3.5rem 0 2rem; }
+  footer { flex-direction: column; gap: 0.5rem; text-align: center; }
+  .scope-grid { grid-template-columns: 1fr; }
+  .toc-list { columns: 1; }
+  .data-table { display: block; overflow-x: auto; }
+}
+</style>
+</head>
+<body>
+<nav>
+  <a href="../index.html" class="nav-logo">Ade Oke</a>
+  <a href="../index.html#artifacts" class="back-link">← Back to artifacts</a>
+</nav>
+
+<div class="container">
+  <header class="case-header">
+    <div class="case-eyebrow">Portfolio Artifact · AI Governance Framework</div>
+    <h1 class="case-h1">Ethical AI Adoption Framework</h1>
+    <p class="case-intro">The framework I use to take AI features from idea to production in a regulated health plan,
+    and to keep them fair, explainable, and auditable after launch. It covers risk tiering, lifecycle gates,
+    success metrics, monitoring and escalation, ownership, and the templates teams fill in. It was applied across fraud,
+    identity, and personalization use cases at Molina Healthcare. Company- and system-specific details below are
+    illustrative; the structure, controls, and decision rules reflect how I actually run AI governance.</p>
+    <div class="case-tags">
+      <span class="tag accent">AI Governance</span>
+      <span class="tag">Responsible AI</span>
+      <span class="tag">Model Risk</span>
+      <span class="tag">Healthcare Compliance</span>
+    </div>
+
+    <div class="doc-meta">
+      <span><strong>Author:</strong> Ade Oke, AI Product Owner</span>
+      <span><strong>Applies to:</strong> Any model or AI feature that influences a member, provider, or claim outcome</span>
+      <span><strong>Partners:</strong> Compliance, Legal &amp; Privacy, Data Science, Business Owners</span>
+    </div>
+
+    <div class="metric-strip">
+      <div class="metric-box"><div class="metric-box-num">3</div><div class="metric-box-label">Risk tiers</div></div>
+      <div class="metric-box"><div class="metric-box-num">5</div><div class="metric-box-label">Lifecycle gates</div></div>
+      <div class="metric-box"><div class="metric-box-num">4</div><div class="metric-box-label">Metric families</div></div>
+      <div class="metric-box"><div class="metric-box-num">3</div><div class="metric-box-label">Product lines applied</div></div>
+    </div>
+
+    <div class="toc">
+      <div class="toc-label">Contents</div>
+      <ul class="toc-list">
+        <li><a href="#why">1. Why a framework</a></li>
+        <li><a href="#principles">2. Principles</a></li>
+        <li><a href="#tiers">3. Risk tiering</a></li>
+        <li><a href="#gates">4. Lifecycle gates</a></li>
+        <li><a href="#metrics">5. Success metrics</a></li>
+        <li><a href="#monitoring">6. Monitoring &amp; escalation</a></li>
+        <li><a href="#raci">7. Roles &amp; ownership</a></li>
+        <li><a href="#templates">8. Templates</a></li>
+        <li><a href="#applied">9. How it was applied</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <section class="case-section" id="why">
+    <div class="section-label">01 · Why a Framework</div>
+    <h2>Making the safe path the fast path</h2>
+    <p>Without shared rules, every AI project argued about governance from scratch. Compliance reviewed late, when
+    changes were expensive. Data Science didn't know which fairness tests would count. Business owners couldn't tell
+    whether a launch was weeks or months away. The result was either slow approvals or launches with gaps nobody had
+    noticed.</p>
+    <p>This framework sets the review effort to match the risk. A low-risk internal tool gets a light review and
+    ships quickly. A model that affects claims or member access gets the full set of controls. Everyone knows the
+    rules up front.</p>
+  </section>
+
+  <section class="case-section" id="principles">
+    <div class="section-label">02 · Principles</div>
+    <h2>Five rules every AI feature has to meet</h2>
+    <div class="persona-grid">
+      <div class="persona-card">
+        <div class="persona-avatar">01</div>
+        <div class="persona-name">A person stays accountable</div>
+        <p class="principle-text">Every AI-assisted decision has a named human owner. AI can rank, flag, or draft. It doesn't make final adverse decisions about members or providers on its own.</p>
+      </div>
+      <div class="persona-card">
+        <div class="persona-avatar">02</div>
+        <div class="persona-name">Fair by measurement</div>
+        <p class="principle-text">Fairness is tested with defined metrics and thresholds before launch and on a schedule after it, not assumed because protected attributes were left out.</p>
+      </div>
+      <div class="persona-card">
+        <div class="persona-avatar">03</div>
+        <div class="persona-name">Explainable to whoever acts on it</div>
+        <p class="principle-text">The person using an AI output can see why it was produced, in plain language. A raw score with no reason isn't shippable.</p>
+      </div>
+      <div class="persona-card">
+        <div class="persona-avatar">04</div>
+        <div class="persona-name">Minimum necessary data</div>
+        <p class="principle-text">Each data element needs a documented reason. PHI stays in approved environments, and protected attributes are used only for testing.</p>
+      </div>
+      <div class="persona-card">
+        <div class="persona-avatar">05</div>
+        <div class="persona-name">Reversible by design</div>
+        <p class="principle-text">Every AI feature has a tested way to turn it off and fall back to the prior process, with no code deployment.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="case-section" id="tiers">
+    <div class="section-label">03 · Risk Tiering</div>
+    <h2>How much review a use case gets</h2>
+    <p>Tier is set at intake from two questions: <strong>what decision does the AI influence</strong>, and <strong>who bears the harm if it's wrong</strong>. When a use case falls between tiers, it goes in the higher one.</p>
+    <table class="data-table">
+      <tr><th>Tier</th><th>Definition</th><th>Examples</th><th>Required controls</th></tr>
+      <tr><td><span class="tier t3">Tier 3 · High</span></td><td>Influences claims, payments, eligibility, or access to care; harm falls on members or providers</td><td>Claims fraud/anomaly scoring; identity verification that can block account access</td><td>All five gates; governance board approval; pre-launch and weekly fairness testing; mandatory human review; kill switch; model card; quarterly drill</td></tr>
+      <tr><td><span class="tier t2">Tier 2 · Medium</span></td><td>Influences member-facing communication or prioritization, with no effect on benefits or payment</td><td>Personalized outreach and care-program recommendations</td><td>All five gates; Product + Compliance approval; pre-launch and monthly fairness testing; opt-out path; model card</td></tr>
+      <tr><td><span class="tier t1">Tier 1 · Low</span></td><td>Internal productivity; a person reviews every output before it leaves the team</td><td>Drafting assistants, document summarization, internal search</td><td>Gates 0, 2, and 4; Product approval; approved-tool list; no PHI unless the tool is approved for it</td></tr>
+    </table>
+  </section>
+
+  <section class="case-section" id="gates">
+    <div class="section-label">04 · Lifecycle Gates</div>
+    <h2>Five gates from idea to steady state</h2>
+    <p>Each gate has required evidence and a named approver. A gate is passed when the evidence exists, not when a meeting happens.</p>
+
+    <div class="story-card">
+      <div class="story-head"><span class="story-id">Gate 0 · Intake</span><span class="story-priority must">All tiers</span></div>
+      <p class="story-text">Is this a problem AI should solve, and how risky is it?</p>
+      <div class="ac-label">Evidence required</div>
+      <ul class="ac-list">
+        <li>Completed AI use-case intake form (§8), including the non-AI alternative considered</li>
+        <li>Risk tier assigned and agreed by Product and Compliance</li>
+        <li>Business metric the feature is meant to move, with its current baseline</li>
+      </ul>
+    </div>
+
+    <div class="story-card">
+      <div class="story-head"><span class="story-id">Gate 1 · Design review</span><span class="story-priority should">Tier 2–3</span></div>
+      <p class="story-text">Are the data, labels, and human-in-the-loop design sound before anything is built?</p>
+      <div class="ac-label">Evidence required</div>
+      <ul class="ac-list">
+        <li>Data sources, label definition, and feature list, including a proxy-variable review</li>
+        <li>Human-in-the-loop design: who sees what, and who can override</li>
+        <li>Fairness metrics and thresholds agreed <em>before</em> results are known</li>
+        <li>Fallback process and kill-switch owner named</li>
+      </ul>
+    </div>
+
+    <div class="story-card">
+      <div class="story-head"><span class="story-id">Gate 2 · Pre-deployment validation</span><span class="story-priority must">All tiers</span></div>
+      <p class="story-text">Does it work, fairly, on data it hasn't seen?</p>
+      <div class="ac-label">Evidence required</div>
+      <ul class="ac-list">
+        <li>Out-of-time test results against agreed performance targets</li>
+        <li>Fairness results by segment (Tier 2–3), or an output-quality review sample (Tier 1)</li>
+        <li>Shadow-mode results on live data (Tier 3)</li>
+        <li>Draft model card</li>
+      </ul>
+    </div>
+
+    <div class="story-card">
+      <div class="story-head"><span class="story-id">Gate 3 · Launch approval</span><span class="story-priority should">Tier 2–3</span></div>
+      <p class="story-text">Is the organization ready to run it, not just the model?</p>
+      <div class="ac-label">Evidence required</div>
+      <ul class="ac-list">
+        <li>Monitoring dashboard live, with alert thresholds set</li>
+        <li>Kill switch tested in a drill</li>
+        <li>End users trained on reading explanations and on override steps</li>
+        <li>Approval recorded: governance board (Tier 3) or Product + Compliance (Tier 2)</li>
+      </ul>
+    </div>
+
+    <div class="story-card">
+      <div class="story-head"><span class="story-id">Gate 4 · Post-launch review</span><span class="story-priority must">All tiers</span></div>
+      <p class="story-text">Did it do what we said it would, without harm?</p>
+      <div class="ac-label">Evidence required</div>
+      <ul class="ac-list">
+        <li>30- and 90-day reviews: business metric against baseline, fairness, override patterns, incidents</li>
+        <li>Decision recorded: continue, adjust, or retire</li>
+        <li>Final model card published; review cadence set by tier</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="case-section" id="metrics">
+    <div class="section-label">05 · Success Metrics</div>
+    <h2>What "responsible" means, in numbers</h2>
+    <p>Four metric families. The first three show the feature is safe to run. The fourth shows it's worth running.</p>
+    <table class="data-table">
+      <tr><th>Family</th><th>Metric</th><th>Target</th><th>Cadence</th></tr>
+      <tr><td rowspan="3"><strong>Fairness</strong></td><td>False-positive-rate ratio, each segment vs. reference</td><td>0.80–1.25</td><td>Weekly (T3) · Monthly (T2)</td></tr>
+      <tr><td>Selection-rate ratio for adverse outcomes</td><td>≥ 0.80 (four-fifths rule)</td><td>Weekly (T3) · Monthly (T2)</td></tr>
+      <tr><td>Calibration gap between segments</td><td>≤ 0.05</td><td>Monthly</td></tr>
+      <tr><td rowspan="3"><strong>Transparency</strong></td><td>AI outputs shown with plain-language reasons</td><td>100% (T2–3)</td><td>Release check</td></tr>
+      <tr><td>Users who say they understand why an item was flagged</td><td>≥ 80% in pulse survey</td><td>Quarterly</td></tr>
+      <tr><td>Production models with a current model card</td><td>100%</td><td>Quarterly audit</td></tr>
+      <tr><td rowspan="3"><strong>Compliance</strong></td><td>AI-assisted decisions with complete audit trail</td><td>100%</td><td>Monthly sample</td></tr>
+      <tr><td>Time to reconstruct any single decision for an auditor</td><td>≤ 1 business day</td><td>Quarterly drill</td></tr>
+      <tr><td>Governance findings past due</td><td>0</td><td>Monthly</td></tr>
+      <tr><td rowspan="3"><strong>Adoption &amp; value</strong></td><td>Override rate on AI recommendations</td><td>Healthy band 5–40%</td><td>Weekly</td></tr>
+      <tr><td>Active use by intended users</td><td>≥ 85% of eligible users weekly</td><td>Weekly</td></tr>
+      <tr><td>Business metric named at Gate 0</td><td>Agreed target vs. baseline</td><td>Monthly</td></tr>
+    </table>
+    <div class="caveat">
+      <strong>Why override rate has a band, not a goal:</strong> near 0% usually means people are rubber-stamping the
+      AI, which is a human-oversight failure. Above about 40% means they don't trust it, which is a model or explanation
+      failure. Both trigger a review.
+    </div>
+  </section>
+
+  <section class="case-section" id="monitoring">
+    <div class="section-label">06 · Monitoring &amp; Escalation</div>
+    <h2>Who acts, and how fast</h2>
+    <table class="data-table">
+      <tr><th>Level</th><th>Trigger</th><th>Who acts</th><th>Response time</th></tr>
+      <tr><td><strong>L1 · Investigate</strong></td><td>Any metric outside its target once; drift alert</td><td>AI Product Owner + Data Science</td><td>Root cause within 2 business days</td></tr>
+      <tr><td><strong>L2 · Governance review</strong></td><td>Metric outside target 2 periods running; fairness metric outside threshold</td><td>AI Governance Board</td><td>Decision within 5 business days: adjust, retrain, or pause</td></tr>
+      <tr><td><strong>L3 · Kill switch</strong></td><td>Severe fairness breach on a Tier 3 model; member harm reported; regulatory inquiry</td><td>Any of Product Owner, Data Science lead, Compliance</td><td>Same day: fall back to the prior process, then L2 review</td></tr>
+    </table>
+    <p>Every escalation is logged with the trigger, the decision, and the evidence. The log is reviewed quarterly to
+    spot patterns across models, not just single incidents.</p>
+  </section>
+
+  <section class="case-section" id="raci">
+    <div class="section-label">07 · Roles &amp; Ownership</div>
+    <h2>Who does what</h2>
+    <p class="raci-key">R = responsible · A = accountable · C = consulted · I = informed</p>
+    <div class="table-scroll"><table class="data-table raci">
+      <tr><th>Activity</th><th>AI Product Owner</th><th>Data Science</th><th>Compliance</th><th>Legal &amp; Privacy</th><th>Business Owner</th><th>Governance Board</th></tr>
+      <tr><td>Intake &amp; tiering</td><td>A/R</td><td>C</td><td>R</td><td>C</td><td>C</td><td>I</td></tr>
+      <tr><td>Data &amp; proxy review</td><td>A</td><td>R</td><td>C</td><td>R</td><td>I</td><td>I</td></tr>
+      <tr><td>Fairness testing</td><td>A</td><td>R</td><td>C</td><td>I</td><td>I</td><td>I</td></tr>
+      <tr><td>Model card</td><td>A</td><td>R</td><td>C</td><td>C</td><td>I</td><td>I</td></tr>
+      <tr><td>Launch approval (Tier 3)</td><td>R</td><td>C</td><td>C</td><td>C</td><td>C</td><td>A</td></tr>
+      <tr><td>Ongoing monitoring</td><td>A</td><td>R</td><td>I</td><td>I</td><td>I</td><td>I</td></tr>
+      <tr><td>Kill-switch decision</td><td>R</td><td>R</td><td>R</td><td>C</td><td>I</td><td>A</td></tr>
+    </table></div>
+  </section>
+
+  <section class="case-section" id="templates">
+    <div class="section-label">08 · Templates</div>
+    <h2>What teams actually fill in</h2>
+    <div class="scope-grid">
+      <div class="scope-box in">
+        <h4>AI use-case intake form</h4>
+        <ul>
+          <li>What decision or task does this support, and who makes it today?</li>
+          <li>What's the non-AI alternative, and why isn't it enough?</li>
+          <li>Who is affected if the output is wrong, and how?</li>
+          <li>What data is needed? Does it include PHI?</li>
+          <li>Will a person review every output before it takes effect?</li>
+          <li>What business metric should move, from what baseline?</li>
+          <li>What's the fallback if the feature is turned off?</li>
+        </ul>
+      </div>
+      <div class="scope-box in">
+        <h4>Model card fields</h4>
+        <ul>
+          <li>Purpose, intended users, and out-of-scope uses</li>
+          <li>Risk tier and approver</li>
+          <li>Training data snapshot, date range, and label definition</li>
+          <li>Performance results on the out-of-time test</li>
+          <li>Fairness results by segment</li>
+          <li>Known limitations and failure modes</li>
+          <li>Owner, version, approval date, next review date</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="case-section" id="applied">
+    <div class="section-label">09 · How It Was Applied</div>
+    <h2>Same framework, three different risk profiles</h2>
+    <table class="data-table">
+      <tr><th>Product line</th><th>Tier</th><th>What the framework changed</th></tr>
+      <tr><td><strong>Fraud</strong>: claims anomaly scoring</td><td>3</td><td>Mandatory secondary review instead of auto-denial; shadow mode before live routing; weekly fairness job; kill switch drilled before launch. Full detail in the <a href="prd-claims-compliance-automation.html">Claims &amp; Compliance Automation PRD</a>.</td></tr>
+      <tr><td><strong>Identity</strong>: member identity verification</td><td>3</td><td>A failed check sends the member to an alternative verification path instead of locking them out; failure rates monitored by language preference and age band.</td></tr>
+      <tr><td><strong>Personalization</strong>: outreach recommendations</td><td>2</td><td>Opt-out path for members; checks that recommendations don't steer program access unevenly across segments; monthly review instead of weekly.</td></tr>
+    </table>
+  </section>
+</div>
+
+<div class="case-cta">
+  <h2>Want to see how this runs day to day?</h2>
+  <p>Happy to walk through a gate review, a fairness escalation, or how the model card workflow fits into delivery.</p>
+  <div class="cta-links">
+    <a href="mailto:addieokerinde@gmail.com" class="contact-link accent">✉ Get in touch</a>
+    <a href="../index.html#artifacts" class="contact-link light">← All artifacts</a>
+  </div>
+</div>
+
+<footer>
+  <span>© <span id="year"></span> Ade Oke</span>
+  <span>Product Manager · AI Product Owner · CSPO · CSM</span>
+</footer>
+
+<script>
+document.getElementById('year').textContent = new Date().getFullYear();
+</script>
+
+</body>
+</html>

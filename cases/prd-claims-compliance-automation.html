@@ -138,6 +138,15 @@ nav {position: sticky;top: 0; left: 0; right: 0;z-index: 100;padding: 1.1rem 2.5
 
 footer {background: var(--ink);border-top: 1px solid rgba(255,255,255,0.08);padding: 1.5rem 2.5rem;display: flex;justify-content: space-between;align-items: center;color: rgba(255,255,255,0.35);font-size: 0.78rem;}
 
+/* FLOW DIAGRAM */
+.flow-fig { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; margin: 1.75rem 0 0.5rem; }
+.flow-fig svg { width: 100%; height: auto; display: block; }
+.flow-fig figcaption { font-size: 0.82rem; color: var(--ink-muted); margin-top: 1rem; }
+/* FORMULA */
+.formula { font-family: var(--mono); font-size: 0.82rem; background: var(--bg-card); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 8px; padding: 1rem 1.2rem; margin: 0 0 1rem; color: var(--ink); line-height: 1.7; overflow-x: auto; }
+.formula span { color: var(--ink-muted); }
+.case-section a { color: var(--accent); }
+
 @media (max-width: 768px) {
   .metric-strip { grid-template-columns: 1fr 1fr; }
   .container { padding: 0 1.25rem; }
@@ -145,6 +154,7 @@ footer {background: var(--ink);border-top: 1px solid rgba(255,255,255,0.08);padd
   footer { flex-direction: column; gap: 0.5rem; text-align: center; }
   .scope-grid { grid-template-columns: 1fr; }
   .toc-list { columns: 1; }
+  .data-table { display: block; overflow-x: auto; }
 }
 </style>
 </head>
@@ -160,8 +170,8 @@ footer {background: var(--ink);border-top: 1px solid rgba(255,255,255,0.08);padd
     <div class="case-eyebrow">Portfolio Artifact · Product Requirements Document</div>
     <h1 class="case-h1">AI &amp; RPA-Driven Claims &amp; Compliance Automation</h1>
     <p class="case-intro">The PRD behind the claims automation initiative featured in my case studies — the problem
-    statement, personas, epics, user stories with acceptance criteria, non-functional requirements, and success
-    metrics used to take an AI/RPA claims and compliance rollout from proposal to production at Molina Healthcare.
+    statement, personas, epics, user stories with acceptance criteria, model and data requirements, evaluation
+    design, fallback plans, drift monitoring, and success metrics used to take an AI/RPA claims and compliance rollout from proposal to production at Molina Healthcare.
     Company- and system-specific details below are illustrative; the structure, prioritization approach, and
     acceptance-criteria style reflect how I actually write PRDs.</p>
     <div class="case-tags">
@@ -194,9 +204,13 @@ footer {background: var(--ink);border-top: 1px solid rgba(255,255,255,0.08);padd
         <li><a href="#stakeholders">5. Stakeholders</a></li>
         <li><a href="#personas">6. User personas</a></li>
         <li><a href="#epics">7. Epics &amp; user stories</a></li>
-        <li><a href="#nfr">8. Non-functional requirements</a></li>
-        <li><a href="#risks">9. Risks &amp; assumptions</a></li>
-        <li><a href="#rollout">10. Rollout plan</a></li>
+        <li><a href="#model-data">8. Model &amp; data requirements</a></li>
+        <li><a href="#evaluation">9. Model performance &amp; evaluation</a></li>
+        <li><a href="#fallback">10. Fallback, rollback &amp; kill switch</a></li>
+        <li><a href="#monitoring">11. Monitoring, drift &amp; model governance</a></li>
+        <li><a href="#nfr">12. Non-functional requirements</a></li>
+        <li><a href="#risks">13. Risks &amp; assumptions</a></li>
+        <li><a href="#rollout">14. Rollout plan</a></li>
       </ul>
     </div>
   </header>
@@ -214,6 +228,66 @@ footer {background: var(--ink);border-top: 1px solid rgba(255,255,255,0.08);padd
     routine and rules-based (good RPA fit), a minority carry fraud/anomaly risk that benefits from pattern detection
     at scale (good ML fit), and the remainder need human judgment (good human-in-the-loop fit). The PRD below reflects
     that three-way split rather than treating automation as an all-or-nothing replacement for claims examiners.</p>
+    <figure class="flow-fig">
+      <svg viewBox="0 0 880 320" role="img" aria-labelledby="flowTitle flowDesc" xmlns="http://www.w3.org/2000/svg">
+        <title id="flowTitle">Claims automation decision flow</title>
+        <desc id="flowDesc">Claims move from intake to RPA validation. Failures go to an exception queue. Validated claims are risk-scored by the AI model, then routed to a standard review queue if low risk or to mandatory secondary review if high risk. Both paths end in an examiner decision with documented rationale. Examiner overrides feed back into model retraining, and every step is written to an immutable audit trail.</desc>
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7A8FA0"/></marker>
+          <marker id="arrA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1B6B93"/></marker>
+        </defs>
+        <g font-family="DM Sans, sans-serif" text-anchor="middle">
+          <!-- boxes -->
+          <rect x="10" y="110" width="130" height="56" rx="8" fill="#FDFCF9" stroke="#DDD8D0"/>
+          <text x="75" y="134" font-size="13" font-weight="600" fill="#0F1923">Claim intake</text>
+          <text x="75" y="152" font-size="11" fill="#7A8FA0">electronic submission</text>
+
+          <rect x="175" y="110" width="130" height="56" rx="8" fill="#FDFCF9" stroke="#DDD8D0"/>
+          <text x="240" y="134" font-size="13" font-weight="600" fill="#0F1923">RPA validation</text>
+          <text x="240" y="152" font-size="11" fill="#7A8FA0">eligibility · codes</text>
+
+          <rect x="175" y="200" width="130" height="44" rx="8" fill="#FDEEE6" stroke="#C4622D"/>
+          <text x="240" y="219" font-size="12" font-weight="600" fill="#0F1923">Exception queue</text>
+          <text x="240" y="235" font-size="10.5" fill="#7A8FA0">with reason code</text>
+
+          <rect x="340" y="110" width="130" height="56" rx="8" fill="#E8F3F9" stroke="#1B6B93"/>
+          <text x="405" y="134" font-size="13" font-weight="600" fill="#0F1923">AI risk scoring</text>
+          <text x="405" y="152" font-size="11" fill="#1B6B93">score 0–100 + reasons</text>
+
+          <rect x="515" y="40" width="130" height="56" rx="8" fill="#FDFCF9" stroke="#DDD8D0"/>
+          <text x="580" y="64" font-size="13" font-weight="600" fill="#0F1923">Standard queue</text>
+          <text x="580" y="82" font-size="11" fill="#7A8FA0">below threshold</text>
+
+          <rect x="515" y="180" width="130" height="56" rx="8" fill="#FDFCF9" stroke="#DDD8D0"/>
+          <text x="580" y="204" font-size="13" font-weight="600" fill="#0F1923">Secondary review</text>
+          <text x="580" y="222" font-size="11" fill="#7A8FA0">above threshold</text>
+
+          <rect x="690" y="110" width="180" height="56" rx="8" fill="#FDFCF9" stroke="#0F1923"/>
+          <text x="780" y="134" font-size="13" font-weight="600" fill="#0F1923">Examiner decision</text>
+          <text x="780" y="152" font-size="11" fill="#7A8FA0">approve · deny · escalate</text>
+
+          <!-- arrows -->
+          <g fill="none" stroke="#7A8FA0" stroke-width="1.4">
+            <path d="M140,138 H172" marker-end="url(#arr)"/>
+            <path d="M305,138 H337" marker-end="url(#arr)"/>
+            <path d="M240,166 V197" marker-end="url(#arr)"/>
+            <path d="M470,138 H492 V68 H512" marker-end="url(#arr)"/>
+            <path d="M470,138 H492 V208 H512" marker-end="url(#arr)"/>
+            <path d="M645,68 H667 V138 H687" marker-end="url(#arr)"/>
+            <path d="M645,208 H667 V138"/>
+          </g>
+          <text x="252" y="186" font-size="10.5" fill="#C4622D" text-anchor="start">fail</text>
+          <!-- feedback loop -->
+          <path d="M780,166 V262 H405 V169" fill="none" stroke="#1B6B93" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#arrA)"/>
+          <text x="592" y="256" font-size="11" fill="#1B6B93">override feedback → retraining dataset</text>
+
+          <!-- audit bar -->
+          <rect x="10" y="282" width="860" height="30" rx="6" fill="#0F1923"/>
+          <text x="440" y="302" font-size="12" fill="#FDFCF9" font-family="DM Mono, monospace" letter-spacing="0.04em">IMMUTABLE AUDIT TRAIL · every automated and human step · actor · timestamp · model version</text>
+        </g>
+      </svg>
+      <figcaption>Three-way split: rules-based work goes to RPA, pattern detection to the model, and judgment to people. If the scoring service is down, claims skip scoring and go to the standard queue in SLA order with the legacy rules-based flags still applied (§10), so nothing waits on the model.</figcaption>
+    </figure>
   </section>
 
   <section class="case-section" id="problem">
@@ -519,8 +593,132 @@ footer {background: var(--ink);border-top: 1px solid rgba(255,255,255,0.08);padd
     <p class="backlog-note">These 14 stories are drawn from the full backlog of 150+ used to run this initiative; the remainder followed the same epic structure across additional claim types, edge cases, and reporting variants.</p>
   </section>
 
+  <section class="case-section" id="model-data">
+    <div class="section-label">08 · Model &amp; Data Requirements</div>
+    <h2>What the model is allowed to learn from, and what it isn't</h2>
+    <h3>Model scope</h3>
+    <ul>
+      <li><strong>Prediction target:</strong> the probability that a validated claim will be confirmed as fraud, waste, abuse, or a billing error by SIU or audit within 180 days of adjudication.</li>
+      <li><strong>Output:</strong> a 0–100 risk score plus the top five contributing factors, mapped to plain-language reason codes for examiners (story B1).</li>
+      <li><strong>Model class:</strong> an interpretable, tree-based model with per-claim explanations. Deep-learning approaches were out of scope for Phase 1.</li>
+    </ul>
+    <div class="caveat">
+      <strong>Trade-off:</strong> we accepted a possible small accuracy loss in exchange for explanations that examiners, Compliance, and Legal could each check. When a regulator asks why a claim was flagged, "the model said so" is not an answer.
+    </div>
+
+    <h3>Training data</h3>
+    <table class="data-table">
+      <tr><th>Source</th><th>Role in the model</th><th>Requirement</th></tr>
+      <tr><td>Historical adjudicated claims (24 months)</td><td>Features</td><td>Only claim types in Phase 1 scope; time-based split so no future data leaks into training</td></tr>
+      <tr><td>SIU-confirmed cases and audit findings</td><td>Positive labels</td><td>Confirmed outcomes only. Open investigations are excluded until they close</td></tr>
+      <tr><td>Overpayment recoveries</td><td>Positive labels</td><td>Joined on claim ID with a documented match rule; unmatched recoveries are logged, not dropped silently</td></tr>
+      <tr><td>Provider and member reference data</td><td>Features</td><td>Point-in-time values as of the claim date, not current values</td></tr>
+      <tr><td>Examiner overrides (story B4)</td><td>Feedback labels after launch</td><td>Used for evaluation first; added to training only after Data Science reviews override quality</td></tr>
+    </table>
+
+    <h3>Label definition</h3>
+    <p><strong>Positive:</strong> a confirmed finding within 180 days. <strong>Negative:</strong> paid, with no finding after 180 days. Claims younger than 180 days count as "not yet matured" and stay out of both training and performance measurement. This label lag is why §11 tracks early-warning drift signals as well as accuracy.</p>
+
+    <h3>Data quality standards</h3>
+    <table class="data-table">
+      <tr><th>Dimension</th><th>Standard</th></tr>
+      <tr><td>Completeness</td><td>≥ 98% populated on every required feature; below that, the claim is scored as "low confidence" and goes to standard review</td></tr>
+      <tr><td>Freshness</td><td>Reference data refreshed at least every 24 hours; staler data pauses scoring (§10)</td></tr>
+      <tr><td>Lineage</td><td>Every feature documented in the data catalog with source system, transformation logic, and owner</td></tr>
+      <tr><td>Reproducibility</td><td>Each training run is tied to a dataset snapshot ID, so any model version can be rebuilt</td></tr>
+    </table>
+
+    <h3>Privacy and protected attributes</h3>
+    <ul>
+      <li><strong>Minimum necessary:</strong> only features with a documented business reason go in. Free-text clinical notes are excluded.</li>
+      <li><strong>Protected attributes are never features:</strong> race, ethnicity, sex, age band, and preferred language sit in a restricted table that is used only for fairness testing (story B3).</li>
+      <li><strong>Proxy review:</strong> features that may stand in for a protected attribute, such as ZIP code and certain provider attributes, are reviewed with Compliance before inclusion.</li>
+      <li><strong>Environments:</strong> development uses de-identified data. Production PHI stays inside the approved claims environment, with access logged.</li>
+    </ul>
+  </section>
+
+  <section class="case-section" id="evaluation">
+    <div class="section-label">09 · Model Performance &amp; Evaluation</div>
+    <h2>How we decided the model was good enough</h2>
+    <h3>Performance targets</h3>
+    <table class="data-table">
+      <tr><th>Metric</th><th>Target</th><th>Why this number</th></tr>
+      <tr><td>Precision at the review threshold</td><td>≥ 0.60</td><td>Every false flag costs examiner time. Below 60%, most flags waste reviewer time and examiners start ignoring them</td></tr>
+      <tr><td>Recall on confirmed findings</td><td>≥ 0.75, and higher than the current rules at the same review volume</td><td>The model has to catch more than today's rules for the same examiner effort, or it adds no value</td></tr>
+      <tr><td>Flag volume</td><td>≤ 15% of scored claims</td><td>Capacity guardrail: the secondary review team can't absorb more without breaking SLAs</td></tr>
+      <tr><td>Calibration error</td><td>≤ 0.05</td><td>A score of 80 should mean about the same risk this month as last month, so the threshold stays meaningful</td></tr>
+      <tr><td>Fairness: false-positive-rate ratio across segments</td><td>0.80–1.25</td><td>No group should be flagged for extra review noticeably more often for the same true risk</td></tr>
+      <tr><td>Scoring latency (p95)</td><td>≤ 5 seconds</td><td>Matches story B1, so scoring never becomes the new bottleneck</td></tr>
+    </table>
+
+    <h3>How the threshold was set</h3>
+    <p>The flag threshold is a business decision, not just a model setting. We chose the threshold that maximized expected net value within the capacity limit:</p>
+    <div class="formula">net value = (recall × avg. recoverable $ per true finding) − (false flags × examiner minutes × loaded cost per minute)<br><span>subject to: flag volume ≤ secondary-review capacity</span></div>
+    <p>Claims Ops, Finance, and Data Science agreed on this together, so moving the threshold later means a documented trade-off rather than a guess.</p>
+
+    <h3>Evaluation stages</h3>
+    <table class="data-table">
+      <tr><th>Stage</th><th>Design</th><th>Gate to move on</th></tr>
+      <tr><td>Offline</td><td>Train on months 1–18, validate on 19–21, final test on the most recent matured 3 months (out-of-time)</td><td>All targets above met on the out-of-time test set, including fairness</td></tr>
+      <tr><td>Shadow mode</td><td>4–6 weeks scoring live claims with no effect on routing; flags compared with what examiners actually found</td><td>Precision and flag volume hold on live data; examiner panel rates the reason codes useful</td></tr>
+      <tr><td>Controlled rollout</td><td>10% of eligible claims are randomly held back on the legacy process for 2 months</td><td>Cycle-time and error-rate gains in the treatment group beyond the holdout group, signed off by Finance</td></tr>
+    </table>
+    <div class="caveat">
+      <strong>Why a holdout:</strong> claim volumes, staffing, and policy all changed during the build. Without a randomized comparison group, we couldn't honestly say how much of the cycle-time gain came from automation and how much came from everything else.
+    </div>
+  </section>
+
+  <section class="case-section" id="fallback">
+    <div class="section-label">10 · Fallback, Rollback &amp; Kill Switch</div>
+    <h2>What happens when the AI is wrong or unavailable</h2>
+    <p>Design rule: <strong>the model is never the only path.</strong> Every failure mode falls back to a process that already works, never to a stopped queue.</p>
+    <table class="data-table">
+      <tr><th>Scenario</th><th>System behavior</th><th>Owner</th><th>Recovery target</th></tr>
+      <tr><td>Scoring service down or slower than 5 seconds</td><td>Claim continues as "unscored." It goes to the standard queue in SLA order, with the legacy rules-based flags still applied</td><td>Engineering</td><td>1 business day</td></tr>
+      <tr><td>Reference data more than 24 hours stale</td><td>Scoring pauses automatically; claims flow in unscored mode until the data is fresh</td><td>Data Engineering</td><td>1 business day</td></tr>
+      <tr><td>Performance breach (precision or flag volume outside target)</td><td>Roll back to the last approved model version from the model registry. No retraining needed to recover</td><td>Data Science + Product Owner</td><td>1 business day</td></tr>
+      <tr><td>Fairness breach</td><td>Kill switch turns off model-based routing, globally or for the affected segment; governance board review starts</td><td>AI Governance Board</td><td>Same day</td></tr>
+      <tr><td>RPA bot failure</td><td>Claims drop to the manual validation queue; operations alerted</td><td>Automation team</td><td>Alert within 15 min; fix within 4 business hours</td></tr>
+    </table>
+    <h3>Kill switch</h3>
+    <ul>
+      <li>A configuration flag, not a code deployment, so it takes effect in minutes.</li>
+      <li>Any one of the Product Owner, the Data Science lead, or Compliance can trigger it. Turning it back on needs Product and Compliance to agree.</li>
+      <li>Every use is logged with who, when, why, and the claims affected, and reviewed at the next governance board meeting.</li>
+      <li>Tested once per quarter as a drill, so the fallback path is known to work before it's needed.</li>
+    </ul>
+  </section>
+
+  <section class="case-section" id="monitoring">
+    <div class="section-label">11 · Monitoring, Drift &amp; Model Governance</div>
+    <h2>Keeping the model honest after launch</h2>
+    <p>Confirmed outcomes take up to 180 days to arrive, so accuracy is a lagging signal. The monitoring plan pairs it with signals that move early.</p>
+    <table class="data-table">
+      <tr><th>Signal</th><th>Method</th><th>Cadence</th><th>Threshold → action</th></tr>
+      <tr><td>Input drift</td><td>Population stability index (PSI) on the top 20 features</td><td>Daily</td><td>PSI &gt; 0.2 → alert; &gt; 0.25 → retraining review</td></tr>
+      <tr><td>Score drift</td><td>Score distribution and flag rate vs. trailing 30 days</td><td>Daily</td><td>Flag rate ±30% for 3 days → investigate</td></tr>
+      <tr><td>Examiner overrides</td><td>% of high-risk flags overridden, by reason code</td><td>Weekly</td><td>&gt; 40% → reason-code review with examiners; &lt; 5% → check for rubber-stamping</td></tr>
+      <tr><td>Fairness</td><td>False-positive-rate ratio across segments (story B3)</td><td>Weekly</td><td>Outside 0.80–1.25 → governance board; severe → kill switch</td></tr>
+      <tr><td>Accuracy</td><td>Precision and recall on matured labels</td><td>Monthly</td><td>Below target 2 months running → retrain</td></tr>
+      <tr><td>Business outcomes</td><td>Cycle time, error rate, automation rate (story D3)</td><td>Daily dashboard</td><td>Off target 3 days → product and ops leads alerted</td></tr>
+    </table>
+
+    <h3>Retraining and release</h3>
+    <ul>
+      <li>Scheduled quarterly retraining, plus retraining triggered by the thresholds above.</li>
+      <li>Every new version runs as a challenger against the current champion in shadow mode and must pass the same §9 gates before promotion.</li>
+      <li>Versioning: major versions (new features or target) need governance board approval; minor versions (same design, refreshed data) need Product and Data Science sign-off.</li>
+    </ul>
+
+    <h3>Model documentation</h3>
+    <p>Each approved version gets a model card: purpose and intended use, training data snapshot, performance and fairness results by segment, known limitations, owner, and approval date. The card format and approval workflow come from the <a href="framework-ethical-ai-adoption.html">Ethical AI Adoption Framework</a>.</p>
+
+    <h3>Cost</h3>
+    <p>Scoring and retraining compute costs are tracked per 1,000 claims against the budget in the business case. That keeps the ROI figure reported to sponsors net of what it costs to run the model.</p>
+  </section>
+
   <section class="case-section" id="nfr">
-    <div class="section-label">08 · Non-Functional Requirements</div>
+    <div class="section-label">12 · Non-Functional Requirements</div>
     <h2>What has to be true regardless of feature</h2>
     <table class="data-table">
       <tr><th>Category</th><th>Requirement</th></tr>
@@ -529,12 +727,12 @@ footer {background: var(--ink);border-top: 1px solid rgba(255,255,255,0.08);padd
       <tr><td>Compliance</td><td>Aligned to HIPAA, applicable CMS guidance, and state DOI requirements for claims handling and audit retention</td></tr>
       <tr><td>Auditability</td><td>Every automated and human decision immutably logged with actor, timestamp, and model version where applicable</td></tr>
       <tr><td>Explainability</td><td>Model risk flags must surface human-readable contributing factors, not raw feature weights, to reviewing examiners</td></tr>
-      <tr><td>Availability</td><td>Claims intake and review queue available during standard business hours with defined recovery time objective for outages</td></tr>
+      <tr><td>Availability</td><td>Claims intake and review queue available during standard business hours. Recovery time objective: 4 business hours for the review queue, 1 business day for the scoring service, during which claims keep flowing in unscored mode (see §10)</td></tr>
     </table>
   </section>
 
   <section class="case-section" id="risks">
-    <div class="section-label">09 · Risks &amp; Assumptions</div>
+    <div class="section-label">13 · Risks &amp; Assumptions</div>
     <h2>What could go wrong, and the plan for it</h2>
     <table class="data-table">
       <tr><th>Risk</th><th>Mitigation</th></tr>
@@ -543,11 +741,15 @@ footer {background: var(--ink);border-top: 1px solid rgba(255,255,255,0.08);padd
       <tr><td>RPA bots break on upstream source-system changes</td><td>Automated validation-gate monitoring with alerting on exception-rate spikes, tied to the same dashboard used for operational metrics</td></tr>
       <tr><td>Audit sampling methodology is challenged externally</td><td>Sampling approach co-designed and signed off with Compliance and Legal before go-live, documented and versioned</td></tr>
       <tr><td>Assumption: claim volume growth continues at historical rate</td><td>Capacity and model-retraining cadence reviewed quarterly against actual volume trends</td></tr>
+      <tr><td>Data or concept drift quietly erodes model accuracy (e.g., new billing codes, new fraud schemes)</td><td>Daily feature- and score-drift checks plus monthly performance on matured labels, with defined retraining triggers (§11)</td></tr>
+      <tr><td>Scoring service outage blocks claims</td><td>Unscored fail-open mode routes claims by SLA with legacy rules-based flags; no claim ever waits on a model (§10)</td></tr>
+      <tr><td>PHI exposure during model development</td><td>Minimum-necessary feature set, de-identified development environment, and protected attributes held in a restricted table used only for fairness testing (§8)</td></tr>
+      <tr><td>Gains are credited to automation that actually came from other changes</td><td>Randomized holdout group kept on the legacy process during Phase 2 so impact can be attributed (§9)</td></tr>
     </table>
   </section>
 
   <section class="case-section" id="rollout">
-    <div class="section-label">10 · Rollout Plan</div>
+    <div class="section-label">14 · Rollout Plan</div>
     <h2>How this went from pilot to full scale</h2>
     <table class="data-table">
       <tr><th>Phase</th><th>Scope</th><th>Exit criteria</th></tr>
